@@ -16,3 +16,4 @@ Number between 0 and 100#The Number is:
 14#Fourteen
 16#Six-Teen
 17#Seventeen
+18#Eighteen

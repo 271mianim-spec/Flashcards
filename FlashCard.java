@@ -4,27 +4,42 @@ import java.util.*;
 public class FlashCard
 {
     public static HashMap<String, String> map = new HashMap<String, String>();
-    public static String fileName = "data/numbers.txt";
+    public static String fileName; // "data/numbers.txt"
+
+    public static FileReader fin;
 
     public static void main(String[] args) throws IOException
     {
         // Create your map, you can assume it will always be <String, String>
 
-        // Set up file reading   
+        // Set up file reading
+        Scanner inputScanner = new Scanner(System.in);
+        while(fileName == null) {
 
-        FileReader fin = new FileReader(fileName);
+            System.out.print("Which file would you like to use for your flashcards? (use \"numbers\" if unsure) > ");
+            String userProvidedFileName = inputScanner.nextLine();
+            try {
+                fin = new FileReader("data/"+userProvidedFileName+".txt");
+                fileName = "data/"+userProvidedFileName+".txt";
+            } catch (FileNotFoundException e) {
+                System.out.println("This file does not exist!");
+            }
+        }
+
+
+        System.out.println();
+
+
+
         Scanner info = new Scanner(fin);
         // delimiters are # signs, line feeds,carriage returns
         info.useDelimiter("[#\\n\\r]");  
         
         // get information about the first key and value, 
         //which are the meanings of each <key, value> pair
-        String keyInfo = info.next();
-        String valueInfo = info.next();
+        String type1 = info.next();
+        String type2 = info.next();
         info.nextLine();
-
-        map.put(keyInfo,valueInfo);
-
         
         String key;
         String value;
@@ -42,22 +57,15 @@ public class FlashCard
             value = info.next();
             map.put(key,value);
 
-//            if (!info.hasNextLine()) {
-//                done = true;
-//                continue;
-//            }
+            if (info.hasNextLine()) {
+                info.nextLine();
+            }
 
-            info.nextLine();
-
-
-            
-            //Add the <key, value> pair to the map
-            
         }
 
-        Scanner scan = new Scanner(System.in);
+        info.close();
 
-        menu(scan);
+        menu(inputScanner);
 
 
     }
@@ -78,7 +86,11 @@ public class FlashCard
                 System.out.println("Enter \"back\" to go back to the menu");
                 flashcards(scan);
             } else if (choice.equals("2")) {
-
+                if (map.isEmpty()) {
+                    System.out.println("No flashcards available! Add flashcards first before playing");
+                    continue;
+                }
+                quiz(scan);
             } else if (choice.equals("3")) {
                 System.exit(0);
             } else {
@@ -94,6 +106,9 @@ public class FlashCard
             String userResponse = scan.nextLine();
             if (userResponse.equalsIgnoreCase("back")) {
                 return;
+            } else if (userResponse.isBlank()) {
+                System.out.print("No Key Provided");
+                continue;
             } else {
                 String keyValue = map.get(userResponse);
                 if (keyValue != null) {
@@ -123,13 +138,32 @@ public class FlashCard
     }
 
     public static void quiz(Scanner scan) {
-        System.out.print("You will be asked 10 questions.");
+        System.out.println("You will be asked 10 questions.");
         // keySet() source = https://www.w3schools.com/java/ref_hashmap_keyset.asp
         String[] keys = map.keySet().toArray(new String[0]);
         Random rand = new Random();
-        while (true) {
-            int randomKeyInt = rand.nextInt(0, keys.length-1);
+
+        int questionsLeft = 10;
+        int questionsCorrect = 0;
+        while (questionsLeft > 0) {
+            int randomKeyInt = rand.nextInt(keys.length);
             String key = keys[randomKeyInt];
+
+            System.out.print("What is the answer to \""+key+"\"? > ");
+            String userAnswer = scan.nextLine().trim();
+            String correctAnswer = map.get(key);
+            if (userAnswer.equalsIgnoreCase(correctAnswer.trim())) {
+                questionsCorrect++;
+                System.out.println("You are correct!");
+            } else {
+                System.out.println("You are incorrect");
+                System.out.println("The answer was \""+correctAnswer+"\"");
+            }
+
+            questionsLeft--;
         }
+
+        System.out.println();
+        System.out.println("You got a "+questionsCorrect+"/10");
     }
 } 
